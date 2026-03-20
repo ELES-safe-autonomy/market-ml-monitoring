@@ -1,84 +1,43 @@
 # Market Volatility Monitoring \& Price Forecasting System
 
-
-
 ## Project Goal
-
-
 
 This project explores building a **machine learning pipeline for financial time-series prediction** using market data.
 
-
-
 The goal is not to build a profitable trading strategy, but to demonstrate:
 
+- financial data ingestion
 
+- feature engineering for time-series
 
-\- financial data ingestion
+- supervised learning pipelines
 
-\- feature engineering for time-series
+- model evaluation and experiment tracking
 
-\- supervised learning pipelines
+---
 
-\- model evaluation and experiment tracking
-
-
-
-\---
-
-
-
-\# Data Pipeline
-
-
+# Data Pipeline
 
 The pipeline currently consists of the following stages:
 
-
-
 Market Data → Feature Engineering → ML Model → Evaluation
 
-
-
-
-
-\### 1. Data Ingestion
-
-
+### 1. Data Ingestion
 
 Market data is downloaded using `yfinance` for:
 
-
-
-\- AAPL
-
-\- SPY
-
-\- BTC-USD
-
-
+- AAPL
+- SPY
+- BTC-USD
 
 The dataset contains daily:
-
-
-
-\- Open
-
-\- High
-
-\- Low
-
-\- Close
-
-\- Volume
-
-
-
-\---
-
-
-
-\### 2. Feature Engineering
+- Open
+- High
+- Low
+- Close
+- Volume
+---
+### 2. Feature Engineering
 
 
 
@@ -98,49 +57,29 @@ Several common financial indicators are computed:
 
 | Momentum | 10-day price momentum |
 
-
-
 The target variable is:
 
-
-
-
-
-target\_return = next\_day\_return
-
-
-
-
+target_return = next_day_return
 
 which allows the model to learn:
 
-
-
-
-
 features today → predict tomorrow's return
 
+---
+
+### 3. Model
 
 
 
-
-\---
-
-
-
-\### 3. Model
-
-
-
-A baseline \*\*Linear Regression model\*\* is trained using:
+A baseline **Linear Regression model** is trained using:
 
 
 
 
 
-X = \[return, volatility20, ma20, momentum10]
+X = [return, volatility20, ma20, momentum10]
 
-y = target\_return
+y = target_return
 
 
 
@@ -156,43 +95,23 @@ Data is split chronologically:
 
 20% testing
 
-
-
-
-
 to respect time-series ordering.
 
+---
 
+### 4. Results
 
-\---
+The figure below shows **teacher-forced predictions** comparing predicted values with the true time-series signals.
 
-
-
-\### 4. Results
-
-
-
-The figure below shows \*\*teacher-forced predictions\*\* comparing predicted values with the true time-series signals.
-
-
-
-!\[Prediction Results](results/teacher\_forced\_predictions.png)
-
-
+![Prediction Results](results/teacher_forced_predictions.png)
 
 The model captures general trends but struggles during volatile periods.
 
-
-
 This is expected because financial returns are highly noisy and difficult to predict.
 
+---
 
-
-\---
-
-
-
-\### 5. Saved Outputs
+### 5. Saved Outputs
 
 
 
@@ -204,7 +123,7 @@ Each experiment automatically saves:
 
 results/
 
-teacher\_forced\_predictions.png
+teacher_forced_predictions.png
 
 predictions.csv
 
@@ -218,79 +137,45 @@ This allows easy comparison between models in future experiments.
 
 
 
-\---
+---
 
 
 
-\# Key Lessons So Far
-
-
+# Key Lessons So Far
 
 Working with financial time-series introduces several challenges:
 
-
-
-\- missing values due to market calendars
-
-\- rolling-window feature engineering
-
-\- non-stationary price signals
-
-\- noisy return predictions
+- missing values due to market calendars
+- rolling-window feature engineering
+- non-stationary price signals
+- noisy return predictions
 
 
 
 Future improvements may include:
 
+- tree-based models (Random Forest, XGBoost)
+- volatility regime detection
+- multi-asset modeling
+- LSTM / Transformer models
 
-
-\- tree-based models (Random Forest, XGBoost)
-
-\- volatility regime detection
-
-\- multi-asset modeling
-
-\- LSTM / Transformer models
-
-
-
-
-
-\## Walk-Forward Backtesting
-
-
+## Walk-Forward Backtesting
 
 Financial time-series models must respect chronological order.  
 
-Instead of a single train/test split, the project now uses \*\*walk-forward validation\*\*.
-
-
+Instead of a single train/test split, the project now uses **walk-forward validation**.
 
 This approach simulates real trading conditions by retraining the model as new data becomes available.
 
-
-
-\### Walk-Forward Procedure
-
-
+### Walk-Forward Procedure
 
 For each time step:
 
-
-
-1\. Train the model using all data available before time \*t\*
-
-2\. Predict the return at time \*t\*
-
-3\. Move forward one step and repeat
-
-
-
+1. Train the model using all data available before time *t*
+2. Predict the return at time *t*
+3. Move forward one step and repeat
+4. 
 Conceptually:
-
-
-
-
 
 Train: Day 1 → Day 200 → Predict Day 201
 
@@ -298,165 +183,80 @@ Train: Day 1 → Day 201 → Predict Day 202
 
 Train: Day 1 → Day 202 → Predict Day 203
 
+This prevents **data leakage** and better reflects how models would behave in production.
 
+---
 
+# Random Forest Model
 
-
-This prevents \*\*data leakage\*\* and better reflects how models would behave in production.
-
-
-
-\---
-
-
-
-\# Random Forest Model
-
-
-
-A \*\*Random Forest Regressor\*\* is used to capture non-linear relationships between technical indicators and next-day returns.
-
-
+A **Random Forest Regressor** is used to capture non-linear relationships between technical indicators and next-day returns.
 
 Model configuration:
 
-
-
-
-
 RandomForestRegressor(
 
-n\_estimators=200,
+n_estimators=200,
 
-max\_depth=10,
+max_depth=10,
 
-min\_samples\_leaf=5,
+min_samples_leaf=5,
 
-random\_state=42
+random_state=42
 
 )
 
-
-
-
-
 Random Forest models are robust to noisy signals and work well with small financial datasets.
 
+---
 
-
-\---
-
-
-
-\# Model Evaluation
-
-
+# Model Evaluation
 
 Two evaluation metrics are currently used:
 
-
-
-\### Mean Squared Error (MSE)
-
-
+### Mean Squared Error (MSE)
 
 Measures how close predicted returns are to actual returns.
 
+### Direction Accuracy
 
-
-\### Direction Accuracy
-
-
-
-Measures whether the model correctly predicts the \*\*direction of the next market move\*\*.
-
-
-
-
+Measures whether the model correctly predicts the **direction of the next market move**.
 
 direction = return > 0
-
-
-
-
-
 This metric is often more meaningful in financial prediction tasks.
 
+---
 
-
-\---
-
-
-
-\# Example Results
-
-
+# Example Results
 
 Random Forest predictions vs true market returns:
 
-
-
-!\[Random Forest Predictions](results/figures/random\_forest\_predictions.png)
-
-
+![Random Forest Predictions](results/figures/random_forest_predictions.png)
 
 Observations:
 
+- The model captures some small directional structure.
+- Predictions remain close to zero, which is expected due to the noisy nature of financial returns.
+- Extreme market spikes remain difficult to predict.
 
+---
 
-\- The model captures some small directional structure.
-
-\- Predictions remain close to zero, which is expected due to the noisy nature of financial returns.
-
-\- Extreme market spikes remain difficult to predict.
-
-
-
-\---
-
-
-
-\# Saved Experiment Outputs
-
-
+# Saved Experiment Outputs
 
 Each experiment automatically saves:
 
-
-
-
-
 results/
-
 metrics.csv
-
 predictions.csv
-
 figures/
-
 random\_forest\_predictions.png
-
-
-
-
 
 This allows easy comparison across models.
 
+---
 
-
-\---
-
-
-
-\# Project Pipeline
-
-
+# Project Pipeline
 
 The current pipeline:
-
-
-
-
 
 Market Data
 
@@ -480,31 +280,17 @@ Prediction Evaluation
 
 Result Tracking
 
+---
 
-
-
-
-\---
-
-
-
-\# Future Improvements
-
-
+# Future Improvements
 
 Planned upgrades include:
 
-
-
-\- Random Forest feature importance analysis
-
-\- Direction classification models
-
-\- Gradient Boosting / XGBoost
-
-\- Multi-asset modeling
-
-\- Strategy backtesting and Sharpe ratio evaluation
+- Random Forest feature importance analysis
+- Direction classification models
+- Gradient Boosting / XGBoost
+- Multi-asset modeling
+- Strategy backtesting and Sharpe ratio evaluation
 
 
 

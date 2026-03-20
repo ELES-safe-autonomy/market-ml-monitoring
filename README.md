@@ -1,12 +1,12 @@
-\# Market Volatility Monitoring \& Price Forecasting System
+# Market Volatility Monitoring \& Price Forecasting System
 
 
 
-\## Project Goal
+## Project Goal
 
 
 
-This project explores building a \*\*machine learning pipeline for financial time-series prediction\*\* using market data.
+This project explores building a **machine learning pipeline for financial time-series prediction** using market data.
 
 
 
